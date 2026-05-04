@@ -1,0 +1,228 @@
+<Window x:Class="DogeBoxInstaller.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svg="clr-namespace:SharpVectors.Converters;assembly=SharpVectors.Converters.Wpf"
+        Title="DogeBox Buddy - Such Installer"
+        Height="760" Width="840"
+        MinHeight="600" MinWidth="700"
+        Loaded="OnWindowLoaded"
+        Icon="pack://application:,,,/Assets/dogebox-app.ico"
+        Background="{StaticResource DogeBodyBg}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel Grid.Column="0" LastChildFill="True">
+                <Image x:Name="LogoImage" DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,14,0"
+                       Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock FontFamily="{StaticResource DogeUiFontBold}" FontSize="28" Foreground="{StaticResource DogeAccentAmber}"
+                               Text="DogeBox Buddy"/>
+                    <TextBlock x:Name="TaglineText" Text="Much release. Very VM. Wow." FontSize="14"
+                               Foreground="{StaticResource DogeTextMuted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="Buddy uses free Oracle VirtualBox only - no paid hypervisor." FontSize="12"
+                               Foreground="{StaticResource DogeTextMuted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+            </DockPanel>
+            <Button Grid.Column="1"
+                    VerticalAlignment="Top"
+                    HorizontalAlignment="Right"
+                    Margin="12,0,0,0"
+                    Padding="4"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    ToolTip="Dogecoin Foundation (foundation.dogecoin.com)"
+                    AutomationProperties.Name="Dogecoin Foundation"
+                    Click="OnFoundationLogoClick">
+                <svg:SvgViewbox x:Name="FoundationLogoSvg"
+                                Width="200"
+                                Height="52"
+                                Stretch="Uniform"
+                                ClipToBounds="True"/>
+            </Button>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <TextBlock x:Name="StepCaptionText" FontFamily="{StaticResource DogeUiFontBold}" FontSize="17"
+                       Foreground="{StaticResource DogeAccentSky}" Text="Step 1 of 3 - VirtualBox and DogeBox release"/>
+            <TextBlock x:Name="StepSubText" TextWrapping="Wrap" Foreground="{StaticResource DogeTextMuted}" FontSize="12" Margin="0,4,0,0"
+                       Text="Pick a release, the x86_64.iso, and where to save it."/>
+        </StackPanel>
+
+        <Grid Grid.Row="2" MinHeight="220">
+            <!-- Step 1: VirtualBox + release + folder -->
+            <Border x:Name="PanelWizardStep1" Background="Transparent">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <Border Background="{StaticResource DogePanelBg}" CornerRadius="8" BorderBrush="{StaticResource DogePanelBorder}" BorderThickness="1" Padding="12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock x:Name="VBoxStatusText" TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold"/>
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource DogeTextMuted}" FontSize="12" Margin="0,10,0,0">
+                                    <Run Text="Buddy matches the official Dogebox VirtualBox guide (EFI, Other Linux 64-bit, bridged NIC when possible, 8 GB RAM). Details: "/>
+                                    <Hyperlink NavigateUri="https://dogebox.org/docs/usage/installing/vm/virtualbox" RequestNavigate="OnReleasesLink" Foreground="{StaticResource DogeHyperlink}">
+                                        dogebox.org - VirtualBox
+                                    </Hyperlink>
+                                    <Run Text="."/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource DogePanelBg}" CornerRadius="8" BorderBrush="{StaticResource DogePanelBorder}" BorderThickness="1" Padding="12" Margin="0,0,0,10">
+                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource DogeTextMuted}" FontSize="13">
+                                <Run Text="Images come from "/>
+                                <Hyperlink NavigateUri="https://github.com/Dogebox-WG/os/releases" RequestNavigate="OnReleasesLink" Foreground="{StaticResource DogeHyperlink}">
+                                    Dogebox-WG/os releases
+                                </Hyperlink>
+                                <Run Text=". Choose a release and the "/>
+                                <Run FontWeight="Bold" Text="x86_64.iso"/>
+                                <Run Text=" for this PC."/>
+                            </TextBlock>
+                        </Border>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{StaticResource DogePanelBg}" CornerRadius="8" BorderBrush="{StaticResource DogePanelBorder}" BorderThickness="1" Padding="12">
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock DockPanel.Dock="Top" Text="Release" FontFamily="{StaticResource DogeUiFontBold}" Foreground="{StaticResource DogeAccentSky}" Margin="0,0,0,8"/>
+                                    <ListBox x:Name="ReleaseList" DisplayMemberPath="Display" SelectionChanged="OnReleaseChanged"
+                                             MaxHeight="120" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                                </DockPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{StaticResource DogePanelBg}" CornerRadius="8" BorderBrush="{StaticResource DogePanelBorder}" BorderThickness="1" Padding="12">
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock DockPanel.Dock="Top" Text="File (pick x86_64.iso)" FontFamily="{StaticResource DogeUiFontBold}" Foreground="{StaticResource DogeAccentSky}" Margin="0,0,0,8"/>
+                                    <ListBox x:Name="AssetList" DisplayMemberPath="Display" SelectionChanged="OnAssetChanged"
+                                             MaxHeight="120" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                        <Border Background="{StaticResource DogePanelBg}" CornerRadius="8" BorderBrush="{StaticResource DogePanelBorder}" BorderThickness="1" Padding="12">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="Save downloads to this folder" Foreground="{StaticResource DogeTextMuted}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="FolderBox" Grid.Row="1" VerticalContentAlignment="Center" Height="32" LostFocus="OnFolderLostFocus"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Step 2: disks + overwrite -->
+            <Border x:Name="PanelWizardStep2" Visibility="Collapsed" Background="Transparent">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Background="{StaticResource DogePanelBg}" CornerRadius="8" BorderBrush="{StaticResource DogePanelBorder}" BorderThickness="1" Padding="12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Virtual machine disks (GB)" FontFamily="{StaticResource DogeUiFontBold}" Foreground="{StaticResource DogeAccentSky}" Margin="0,0,0,8"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="88"/>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="88"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="System disk (sda)" Foreground="{StaticResource DogeTextMuted}" VerticalAlignment="Center" Margin="0,0,10,8"/>
+                                    <TextBox x:Name="DiskSystemGbBox" Grid.Column="1" Height="28" VerticalContentAlignment="Center" LostFocus="OnVmDiskFieldLostFocus"/>
+                                    <TextBlock Grid.Column="3" Text="Data disk (sdb)" Foreground="{StaticResource DogeTextMuted}" VerticalAlignment="Center" Margin="0,0,10,8"/>
+                                    <TextBox x:Name="DiskDataGbBox" Grid.Column="4" Height="28" VerticalContentAlignment="Center" LostFocus="OnVmDiskFieldLostFocus"/>
+                                </Grid>
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource DogeTextMuted}" FontSize="12" Margin="0,10,0,0">
+                                    Defaults: 20 GB on SATA port 0 (guest sda) for the DogeBox install, 200 GB on port 1 (guest sdb) for data storage. The guide at dogebox.org suggests about 64 GB for the system disk if you want more headroom; change the values here as you like. The ISO is on port 2; boot order is hard disk first and optical last (boot4).
+                                    For a full Dogecoin Core blockchain, keep at least 200 GB on sdb (and enough free space on Windows). If you are not using Core, you can lower the data size.
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <CheckBox x:Name="ChkOverwriteExistingVm" Margin="0,4,0,0"
+                                  Foreground="{StaticResource DogeTextPrimary}"
+                                  Content="Replace existing VirtualBox VM if this release uses the same name (removes the old VM and its disks in VirtualBox)"
+                                  Checked="OnOverwriteVmChanged" Unchecked="OnOverwriteVmChanged"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Step 3: install log + download progress only -->
+            <Border x:Name="PanelWizardStep3" Visibility="Collapsed" Background="Transparent">
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource DogeTextMuted}" FontSize="13" Margin="0,0,0,10"
+                               Text="Download, SHA verify, VirtualBox setup, VM create, networking (bridged when possible), and browser. Watch the log for VBoxManage output. After the browser steps, if DogeBox asks to shut down, eject the ISO in VirtualBox Storage before starting the VM again."/>
+                    <Expander x:Name="VBoxLogExpander" IsExpanded="True" Foreground="{StaticResource DogeTextPrimary}">
+                        <Expander.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource MaterialIconsFont}" Text="&#xEB8E;" FontSize="18" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource DogeAccentSky}"/>
+                                <TextBlock Text="Activity log (VirtualBox commands)" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Expander.Header>
+                        <TextBox x:Name="VBoxLogText"
+                                 MinHeight="280"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Disabled"
+                                 FontFamily="Consolas"
+                                 FontSize="11"
+                                 Background="{StaticResource DogeSurface}"
+                                 Foreground="{StaticResource DogeTextMuted}"
+                                 BorderBrush="{StaticResource DogePanelBorder}"/>
+                    </Expander>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Margin="0,6,0,0">
+            <ProgressBar x:Name="ProgressBar" Height="0" Margin="0,0,0,6" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{StaticResource DogeTextPrimary}" FontSize="13"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+            <Button x:Name="BtnWizardBack" Click="OnWizardBack" Padding="16,10" Margin="4" MinWidth="108">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource MaterialIconsFont}" Text="&#xE5C4;" FontSize="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="Back" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="BtnWizardNext" Click="OnWizardNext" IsDefault="True" Padding="16,10" Margin="4" MinWidth="108">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Next" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock FontFamily="{StaticResource MaterialIconsFont}" Text="&#xE409;" FontSize="20" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="BtnStartInstall" Click="OnStartInstall" Style="{StaticResource DogePrimaryButton}" Padding="18,10" Margin="4" FontSize="14" Visibility="Collapsed" MinWidth="200">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource MaterialIconsFont}" Text="&#xEB9B;" FontSize="22" VerticalAlignment="Center" Margin="0,0,10,0"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button, Mode=FindAncestor}}"/>
+                    <TextBlock Text="Start installation" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button, Mode=FindAncestor}}"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="BtnCancel" Click="OnCancelClick" IsCancel="True" Padding="16,10" Margin="4" MinWidth="112">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource MaterialIconsFont}" Text="&#xE5C9;" FontSize="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="Cancel" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="BtnClose" Click="OnCloseFinishedClick" Padding="16,10" Margin="4" MinWidth="112" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource MaterialIconsFont}" Text="&#xE876;" FontSize="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="Close" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>

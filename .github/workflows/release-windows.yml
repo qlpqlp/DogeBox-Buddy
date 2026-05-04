@@ -1,0 +1,64 @@
+# Builds self-contained DogeBox Buddy for Windows and attaches binaries + SHA256SUMS to GitHub Releases (tags v*).
+
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "7.0.x"
+
+      - name: Publish (win-x64, self-contained, single-file)
+        run: >
+          dotnet publish "src\DogeBoxInstaller\DogeBoxInstaller.csproj"
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o "${{ github.workspace }}\publish"
+
+      - name: Write SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $exe = Join-Path "${{ github.workspace }}" "publish" "DogeBoxInstall.exe"
+          if (-not (Test-Path $exe)) { throw "Missing $exe" }
+          $hash = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $line = "$hash  DogeBoxInstall.exe"
+          $sums = Join-Path "${{ github.workspace }}" "publish" "SHA256SUMS.txt"
+          [System.IO.File]::WriteAllText($sums, "$line`n", [System.Text.UTF8Encoding]::new($false))
+          Write-Host $line
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DogeBox-Buddy-windows
+          path: |
+            publish/DogeBoxInstall.exe
+            publish/SHA256SUMS.txt
+            LICENSE
+
+      - name: Create GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            publish/DogeBoxInstall.exe
+            publish/SHA256SUMS.txt
+            LICENSE
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net7.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>DogeBoxInstall</AssemblyName>
+    <RootNamespace>DogeBoxInstaller</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>DogeBox Windows Buddy</Product>
+    <Description>Such install. Very VM. Wow.</Description>
+    <Copyright>Copyright (c) 2023 Paulo Vidal (qlpqlp); Copyright (c) 2023 The Dogecoin Foundation</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/qlpqlp/dogebox-buddy</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/qlpqlp/dogebox-buddy</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <ApplicationIcon>Assets\dogebox-app.ico</ApplicationIcon>
+    <!-- Repo root: assets\dogebox-logo.png (two levels up from this csproj) -->
+    <DogeLogoSource>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\assets\dogebox-logo.png'))</DogeLogoSource>
+    <DogeFoundationSvg>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\assets\dogecoin-foundation.svg'))</DogeFoundationSvg>
+  </PropertyGroup>
+
+  <Target Name="EnsureDogeLogo" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(DogeLogoSource)')" Text="Missing logo file. Expected: $(DogeLogoSource) (repo assets\dogebox-logo.png)" />
+  </Target>
+
+  <Target Name="EnsureDogeFoundationSvg" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(DogeFoundationSvg)')" Text="Missing Dogecoin Foundation SVG. Expected: $(DogeFoundationSvg) (repo assets\dogecoin-foundation.svg)" />
+  </Target>
+
+  <Target Name="GenerateAppIcon" BeforeTargets="PrepareForBuild" DependsOnTargets="EnsureDogeLogo">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\GenerateAppIcon.ps1&quot; -SourcePng &quot;$(DogeLogoSource)&quot; -DestIco &quot;$(MSBuildProjectDirectory)\Assets\dogebox-app.ico&quot;" />
+    <ItemGroup>
+      <Resource Include="$(MSBuildProjectDirectory)\Assets\dogebox-app.ico" Condition="Exists('$(MSBuildProjectDirectory)\Assets\dogebox-app.ico')" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <!-- Single source of truth: repo root assets\dogebox-logo.png -->
+    <Resource Include="$(DogeLogoSource)" Link="Assets\dogebox-logo.png" />
+    <Resource Include="$(DogeFoundationSvg)" Link="Assets\dogecoin-foundation.svg" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpVectors.Wpf" Version="1.8.4" />
+  </ItemGroup>
+
+</Project>
